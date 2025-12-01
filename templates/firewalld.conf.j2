@@ -1,0 +1,19 @@
+{# /etc/firewalld/firewalld.conf #}
+# {{ ansible_managed }}
+# firewalld config file
+{% set config = firewalld_config_options_merged %}
+{% for key, value in config.items() %}
+{#   NOTE: Skip if key starts with # #}
+{%   if not key.startswith('#') %}
+{#     NOTE: Skip if value is empty #}
+{%     if value is not none and value != '' %}
+{%       if value is sameas true %}
+{{ key }}=yes
+{%       elif value is sameas false %}
+{{ key }}=no
+{%       else %}
+{{ key }}={{ value }}
+{%       endif %}
+{%     endif %}
+{%   endif %}
+{% endfor %}

@@ -1,0 +1,46 @@
+---
+
+- name: Services Tasks
+  when:
+    - firewalld_config_services_manage
+    - firewalld_config_services | length > 0
+  tags:
+    - firewalld_services
+    - firewalld_config
+    - firewalld
+  become: true
+  block:
+    - name: Ensure firewalld services dir exists
+      ansible.builtin.file:
+        path: /etc/firewalld/services
+        state: directory
+        owner: root
+        group: root
+        mode: '0750'
+
+    - name: Deploy service XMLs
+      ansible.builtin.template:
+        src: service.xml.j2
+        dest: "/etc/firewalld/services/{{ item.name }}.xml"
+        owner: root
+        group: root
+        mode: '0644'
+      loop: "{{ firewalld_config_services }}"
+      notify: Reload firewalld
+
+    - name: Find existing service XMLs
+      when: firewalld_config_services_manage
+      ansible.builtin.find:
+        paths: /etc/firewalld/services
+        patterns: "*.xml"
+      register: firewalld_existing_service_files
+
+    - name: Remove unmanaged service XMLs
+      when:
+        - firewalld_existing_service_files.files is defined
+        - (item.path | basename | regex_replace('\.xml$', '')) not in (firewalld_config_services | map(attribute='name') | list)
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: absent
+      loop: "{{ firewalld_existing_service_files.files }}"
+      notify: Reload firewalld

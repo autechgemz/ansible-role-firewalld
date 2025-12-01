@@ -1,0 +1,29 @@
+---
+
+- name: Main tasks
+  when: ansible_facts.os_family == 'RedHat'
+  tags:
+    - firewalld_install
+    - firewalld_config
+    - firewalld_service
+    - firewalld
+  block:
+    # NOTE:
+    # include_tasks: 動的インクルード（実行時に評価、条件はインクルード時に評価） 
+    # import_tasks: 静的インポート（パース時に展開、条件はタスクレベルで評価） 
+    - name: Load dependency variables
+      ansible.builtin.include_vars: "{{ item }}"
+      loop:
+        - "{{ ansible_os_family }}/{{ ansible_distribution }}-{{ ansible_distribution_major_version }}.yml"
+        - "{{ ansible_os_family }}.yml"
+    - name: Install tasks
+      ansible.builtin.import_tasks: install.yml
+    - name: Configration tasks
+      ansible.builtin.import_tasks: config.yml
+    - name: Service tasks
+      ansible.builtin.import_tasks: service.yml
+  rescue:
+    - name: Print Error
+      ansible.builtin.debug:
+        msg: "Unsupport platform or error occurred due to some reason."
+      failed_when: true

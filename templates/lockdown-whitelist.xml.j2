@@ -1,0 +1,19 @@
+{# /etc/firewalld/lockdown-whitelist.xml.j2 #}
+<?xml version="1.0" encoding="utf-8"?>
+<whitelist>
+{% if firewalld_config_lockdown_whitelist.commands is defined %}
+{%   for cmd in firewalld_config_lockdown_whitelist.commands %}
+  <command name="{{ cmd }}"/>
+{%   endfor %}
+{% endif %}
+{% if firewalld_config_lockdown_whitelist.selinux is defined %}
+{%   for ctx in firewalld_config_lockdown_whitelist.selinux %}
+  <selinux context="{{ ctx }}"/>
+{%   endfor %}
+{% endif %}
+{% if firewalld_config_lockdown_whitelist.users is defined %}
+{%   for user in firewalld_config_lockdown_whitelist.users %}
+  <user {% if user.id is defined %}id="{{ user.id }}"{% endif %} {% if user.name is defined %}name="{{ user.name }}"{% endif %}/>
+{%   endfor %}
+{% endif %}
+</whitelist>

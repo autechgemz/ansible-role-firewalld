@@ -1,0 +1,43 @@
+---
+
+# NOTE:
+# firewalldにはlockdownモードがあり、lockdownモード時はここに定義されたアプリケーション以外からは設定変更を受け付けないという機能がある
+# ここではそのlockdownモード時に許可するコマンド、SELinuxドメイン、ユーザーを定義する
+# 参考: https://firewalld.org/documentation/manpages/firewalld-lockdown-whitelist.xml.html
+#
+# デフォルト値
+#<?xml version="1.0" encoding="utf-8"?>
+#<whitelist>
+#  <command name="/usr/bin/python3 -s /usr/bin/firewall-config"/>
+#  <selinux context="system_u:system_r:NetworkManager_t:s0"/>
+#  <selinux context="system_u:system_r:virtd_t:s0-s0:c0.c1023"/>
+#  <user id="0"/>
+#</whitelist>
+# 
+# この場合、command, selinux, userに定義されているものだけがlockdownモード時に許可される（変更を許可できる）
+# ただ、この機能は非root、外部アプリケーションが誤操作を防ぐための限定的な安全機能にすぎず、バックエンドの
+# iptablesやnftablesのルール自体を変更されないように防御するわけではないことに注意する
+#
+
+- name: Lockdown whitelist configuration
+  when: firewalld_config_lockdown_whitelist_manage
+  tags:
+    - firewalld_lockdown
+    - firewalld
+  become: true
+  block:
+
+    - name: Deploy lockdown-whitelist.xml
+      when:
+        - firewalld_config_lockdown_whitelist is defined
+        - >
+          firewalld_config_lockdown_whitelist.commands is defined or
+          firewalld_config_lockdown_whitelist.selinux is defined or
+          firewalld_config_lockdown_whitelist.users is defined
+      ansible.builtin.template:
+        src: lockdown-whitelist.xml.j2
+        dest: /etc/firewalld/lockdown-whitelist.xml
+        owner: root
+        group: root
+        mode: '0644'
+      notify: Reload firewalld

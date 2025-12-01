@@ -1,0 +1,6 @@
+# {{ ansible_managed }}
+{% if firewalld_sysconfig_options is defined and firewalld_sysconfig_options | length > 0 -%}
+FIREWALLD_ARGS="{{ firewalld_sysconfig_options | join(' ') }}"
+{% else -%}
+FIREWALLD_ARGS=
+{% endif -%}

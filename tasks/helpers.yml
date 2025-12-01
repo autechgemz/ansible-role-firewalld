@@ -1,0 +1,47 @@
+---
+
+- name: Helpers Tasks
+  when:
+    - firewalld_config_helpers_manage
+    - firewalld_config_helpers | length > 0
+  tags:
+    - firewalld_helpers
+    - firewalld_config
+    - firewalld
+  become: true
+  block:
+    - name: Ensure firewalld helpers directory exists
+      ansible.builtin.file:
+        path: /etc/firewalld/helpers
+        state: directory
+        owner: root
+        group: root
+        mode: '0750'
+
+    - name: Deploy helper XMLs
+      ansible.builtin.template:
+        src: helper.xml.j2
+        dest: "/etc/firewalld/helpers/{{ item.name }}.xml"
+        owner: root
+        group: root
+        mode: '0644'
+      loop: "{{ firewalld_config_helpers }}"
+      notify: Reload firewalld
+
+    - name: Collect existing helper XMLs
+      when: firewalld_config_helpers_manage
+      ansible.builtin.find:
+        paths: /etc/firewalld/helpers
+        patterns: "*.xml"
+        file_type: file
+      register: firewalld_existing_helper_files
+
+    - name: Remove unmanaged helper XMLs
+      when:
+        - firewalld_existing_helper_files.files is defined
+        - (item.path | basename | regex_replace('\.xml$', '')) not in (firewalld_config_helpers | map(attribute='name') | list)
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: absent
+      loop: "{{ firewalld_existing_helper_files.files }}"
+      notify: Reload firewalld

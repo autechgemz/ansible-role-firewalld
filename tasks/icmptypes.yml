@@ -1,0 +1,47 @@
+---
+
+- name: ICMP Types Tasks
+  when:
+    - firewalld_config_icmptypes_manage
+    - firewalld_config_icmptypes | length > 0
+  tags:
+    - firewalld_icmptypes
+    - firewalld_config
+    - firewalld
+  become: true
+  block:
+    - name: Ensure firewalld icmptypes directory exists
+      ansible.builtin.file:
+        path: /etc/firewalld/icmptypes
+        state: directory
+        owner: root
+        group: root
+        mode: '0750'
+
+    - name: Deploy ICMP type XMLs
+      ansible.builtin.template:
+        src: icmptype.xml.j2
+        dest: "/etc/firewalld/icmptypes/{{ item.name }}.xml"
+        owner: root
+        group: root
+        mode: '0644'
+      loop: "{{ firewalld_config_icmptypes }}"
+      notify: Reload firewalld
+
+    - name: Collect existing ICMP type XMLs
+      when: firewalld_config_icmptypes_manage
+      ansible.builtin.find:
+        paths: /etc/firewalld/icmptypes
+        patterns: "*.xml"
+        file_type: file
+      register: firewalld_existing_icmptype_files
+
+    - name: Remove unmanaged ICMP type XMLs
+      when:
+        - firewalld_existing_icmptype_files.files is defined
+        - (item.path | basename | regex_replace('\.xml$', '')) not in (firewalld_config_icmptypes | map(attribute='name') | list)
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: absent
+      loop: "{{ firewalld_existing_icmptype_files.files }}"
+      notify: Reload firewalld

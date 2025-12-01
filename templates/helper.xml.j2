@@ -1,0 +1,11 @@
+{# /etc/firewalld/helpers/helper.xml.j2 #}
+<?xml version="1.0" encoding="utf-8"?>
+<helper module="{{ item.module }}" {% if item.family is defined %}family="{{ item.family }}"{% endif %}>
+  <short>{{ item.short }}</short>
+  <description>{{ item.description }}</description>
+{% if item.ports is defined %}
+{%   for p in item.ports %}
+  <port port="{{ p.port }}" protocol="{{ p.protocol }}"/>
+{%   endfor %}
+{% endif %}
+</helper>

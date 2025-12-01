@@ -1,0 +1,13 @@
+---
+
+- name: Install tasks
+  tags:
+    - firewalld_install
+    - firewalld
+  become: true
+  block:
+  - name: Install packages
+    when: ansible_os_family == 'RedHat'
+    ansible.builtin.yum:
+      name: "{{ firewalld_package_name }}"
+      state: "{{ firewalld_package_ensure }}"

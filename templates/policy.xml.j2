@@ -1,0 +1,39 @@
+{# /etc/firewalld/policies/policy.xml.j2 #}
+<?xml version="1.0" encoding="utf-8"?>
+<policy{% if item.target is defined %} target="{{ item.target }}"{% endif %}{% if item.priority is defined %} priority="{{ item.priority }}"{% endif %}>
+  <short>{{ item.short }}</short>
+  <description>{{ item.description }}</description>
+{% if item.ingress_zones is defined %}
+{%   for zone in item.ingress_zones %}
+  <ingress-zone name="{{ zone }}"/>
+{%   endfor %}
+{% endif %}
+{% if item.egress_zones is defined %}
+{%   for zone in item.egress_zones %}
+  <egress-zone name="{{ zone }}"/>
+{%   endfor %}
+{% endif %}
+{% if item.services is defined %}
+{%   for svc in item.services %}
+  <service name="{{ svc }}"/>
+{%   endfor %}
+{% endif %}
+{% if item.ports is defined %}
+{%   for p in item.ports %}
+  <port port="{{ p.port }}" protocol="{{ p.protocol }}"/>
+{%   endfor %}
+{% endif %}
+{% if item.masquerade | default(false) %}
+  <masquerade/>
+{% endif %}
+{% if item.forward_ports is defined %}
+{%   for fp in item.forward_ports %}
+  <forward-port port="{{ fp.port }}" protocol="{{ fp.protocol }}"{% if fp.to_port is defined %} to-port="{{ fp.to_port }}"{% endif %}{% if fp.to_addr is defined %} to-addr="{{ fp.to_addr }}"{% endif %}/>
+{%   endfor %}
+{% endif %}
+{% if item.rich_rules is defined %}
+{%   for rule in item.rich_rules %}
+  <rule>{{ rule }}</rule>
+{%   endfor %}
+{% endif %}
+</policy>

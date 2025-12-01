@@ -1,0 +1,16 @@
+{# etc/firewalld/ipsets/ipset.xml.j2 #}
+<?xml version="1.0" encoding="utf-8"?>
+<ipset type="{{ item.type }}">
+  <short>{{ item.short | default(item.name) }}</short>
+  <description>{{ item.description | default('IPSet ' ~ item.name) }}</description>
+{% if item.options is defined %}
+{%   for opt_key, opt_val in item.options.items() %}
+  <option name="{{ opt_key }}" value="{{ opt_val }}"/>
+{%   endfor %}
+{% endif %}
+{% if item.entries is defined %}
+{%   for entry in item.entries %}
+  <entry>{{ entry }}</entry>
+{%   endfor %}
+{% endif %}
+</ipset>

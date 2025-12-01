@@ -1,0 +1,62 @@
+---
+
+- name: Configuration tasks
+  tags:
+    - firewalld_config
+    - firewalld
+  become: true
+  block:
+
+    - name: Manage sysconfig variables
+      ansible.builtin.template:
+        src: firewalld.sysconfig.j2
+        dest: "{{ firewalld_sysconfig_file }}"
+        owner: root
+        group: root
+        mode: '0644'
+      notify: Restart firewalld
+
+    # Memo:
+    # import_tasks: 静的インポート（パース時に展開、条件はタスクレベルで評価） 
+    # include_tasks: 動的インクルード（実行時に評価、条件はインクルード時に評価）
+
+    - name: Merge firewalld.conf variables
+      ansible.builtin.set_fact:
+        firewalld_config_options_merged: "{{ firewalld_config_options_default | combine(firewalld_config_options, recursive=True) }}"
+
+    - name: Manage firewalld.conf
+      ansible.builtin.template:
+        src: firewalld.conf.j2
+        dest: "{{ firewalld_config_file }}"
+        owner: root
+        group: root
+        mode: '0644'
+      notify: Reload firewalld
+
+    - name: Zones config
+      ansible.builtin.include_tasks: zones.yml
+      when: firewalld_config_zones_manage
+
+    - name: Services config
+      ansible.builtin.include_tasks: services.yml
+      when: firewalld_config_services_manage
+
+    - name: Helpers config
+      ansible.builtin.include_tasks: helpers.yml
+      when: firewalld_config_helpers_manage
+
+    - name: ICMP types config
+      ansible.builtin.include_tasks: icmptypes.yml
+      when: firewalld_config_icmptypes_manage
+
+    - name: IPSets config
+      ansible.builtin.include_tasks: ipsets.yml
+      when: firewalld_config_ipsets_manage
+
+    - name: Policies config
+      ansible.builtin.include_tasks: policies.yml
+      when: firewalld_config_policies_manage
+
+    - name: Lockdown whitelist config
+      ansible.builtin.include_tasks: lockdown.yml
+      when: firewalld_config_lockdown_whitelist_manage

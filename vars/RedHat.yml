@@ -1,0 +1,10 @@
+---
+
+firewalld_package_name:
+  - firewalld
+
+firewalld_service_name: firewalld.service
+
+firewalld_sysconfig_file: /etc/sysconfig/firewalld
+
+firewalld_config_file: /etc/firewalld/firewalld.conf

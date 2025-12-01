@@ -1,0 +1,11 @@
+{# /etc/firewalld/icmptypes/icmptype.xml.j2 #}
+<?xml version="1.0" encoding="utf-8"?>
+<icmptype>
+  <short>{{ item.short }}</short>
+  <description>{{ item.description }}</description>
+{% if item.destination is defined %}
+{%   for dest in item.destination %}
+  <destination ipv{{ dest }}="yes"/>
+{%   endfor %}
+{% endif %}
+</icmptype>

@@ -1,0 +1,47 @@
+---
+
+- name: Policies Tasks
+  when:
+    - firewalld_config_policies_manage
+    - firewalld_config_policies | length > 0
+  tags:
+    - firewalld_policies
+    - firewalld_config
+    - firewalld
+  become: true
+  block:
+    - name: Ensure firewalld policies directory exists
+      ansible.builtin.file:
+        path: /etc/firewalld/policies
+        state: directory
+        owner: root
+        group: root
+        mode: '0750'
+
+    - name: Deploy policy XMLs
+      ansible.builtin.template:
+        src: policy.xml.j2
+        dest: "/etc/firewalld/policies/{{ item.name }}.xml"
+        owner: root
+        group: root
+        mode: '0644'
+      loop: "{{ firewalld_config_policies }}"
+      notify: Reload firewalld
+
+    - name: Collect existing policy XMLs
+      when: firewalld_config_policies_manage
+      ansible.builtin.find:
+        paths: /etc/firewalld/policies
+        patterns: "*.xml"
+        file_type: file
+      register: firewalld_existing_policy_files
+
+    - name: Remove unmanaged policy XMLs
+      when:
+        - firewalld_existing_policy_files.files is defined
+        - (item.path | basename | regex_replace('\.xml$', '')) not in (firewalld_config_policies | map(attribute='name') | list)
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: absent
+      loop: "{{ firewalld_existing_policy_files.files }}"
+      notify: Reload firewalld

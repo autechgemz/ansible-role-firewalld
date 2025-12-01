@@ -1,0 +1,14 @@
+---
+
+- name: Service tasks
+  tags:
+    - firewalld_service
+    - firewalld
+  become: true
+  block:
+    - name: Manage service
+      when: not ansible_check_mode
+      ansible.builtin.systemd:
+        name: "{{ firewalld_service_name }}"
+        state: "{{ firewalld_service_ensure }}"
+        enabled: "{{ firewalld_service_enable }}"

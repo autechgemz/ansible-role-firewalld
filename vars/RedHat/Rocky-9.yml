@@ -1,0 +1,15 @@
+---
+
+firewalld_config_options_default:
+  DefaultZone: public
+  CleanupOnExit: 'yes'
+  CleanupModulesOnExit: 'no'
+  Lockdown: 'no'
+  IPv6_rpfilter: strict
+  IndividualCalls: 'no'
+  LogDenied: 'off'
+  FirewallBackend: 'nftables'
+  FlushAllOnReload: 'yes'
+  ReloadPolicy: 'INPUT:DROP,FORWARD:DROP,OUTPUT:DROP'
+  RFC3964_IPv4: 'yes'
+  NftablesTableOwner: 'yes'

@@ -1,0 +1,137 @@
+---
+
+# Enable debug mode for verbose output
+firewalld_debug: false
+
+# Package installation state (present, absent, latest)
+firewalld_package_ensure: 'present'
+
+# Service running state (started, stopped)
+firewalld_service_ensure: 'started'
+
+# Enable service on boot
+firewalld_service_enable: true
+
+# firewalld sysconfig options (/etc/sysconfig/firewalld)
+# List of command-line arguments for firewalld daemon
+firewalld_sysconfig_options: []
+#  - '--debug'
+
+# Management flags - set to true to enable management of each component
+firewalld_config_zones_manage: true
+firewalld_config_services_manage: true
+firewalld_config_helpers_manage: true
+firewalld_config_icmptypes_manage: true
+firewalld_config_ipsets_manage: true
+firewalld_config_policies_manage: true
+firewalld_config_lockdown_whitelist_manage: true 
+
+# firewalld configuration (/etc/firewalld/firewalld.conf)
+firewalld_config_options: {}
+#  DefaultZone: public
+#  MinimalMark: 100
+#  CleanupOnExit: 'yes'
+#  Lockdown: 'no'
+#  IPv6_rpfilter: 'yes'
+#  IndividualCalls: 'no'
+#  LogDenied: off  # NOTE: all,unicast,broadcast,multicast,off
+#  AutomaticHelpers: system
+#  FirewallBackend: nftables
+#  FlushAllOnReload: 'yes'
+#  RFC3964_IPv4: 'yes'
+#  AllowZoneDrifting: 'no'
+
+# Custom services definition (for /etc/firewalld/services/)
+firewalld_config_services: []
+#  - name: myapp
+#    short: My Application
+#    description: Custom application service
+#    ports:
+#      - { port: "8080", protocol: "tcp" }
+#      - { port: "8081", protocol: "tcp" }
+#    modules: []
+
+# Zones configuration
+firewalld_config_zones:
+#  - name: public
+#    short: Public
+#    description: For use in public areas.
+#    target: default        # default, DROP, ACCEPT, REJECT
+#    interfaces: []         # e.g., eth0, ens33
+#    sources: []            # e.g., 192.168.10.0/24
+#    services:
+#      - ssh
+#      - http
+#      - https
+#    ports:
+#      - { port: "8080", protocol: "tcp" }
+#    masquerade: false
+#    forward_ports:
+#      - { port: "80", protocol: "tcp", to_port: "8080", to_addr: "192.168.1.100" }
+#    rich_rules:
+#      - 'rule family="ipv4" source address="192.168.10.0/24" port protocol="tcp" port="22" accept'
+  - name: public
+    short: Public
+    description: "For use in public areas. You do not trust the other computers on networks to not harm your computer. Only selected incoming connections are accepted."
+    target: default
+    services:
+      - ssh
+
+# Helpers configuration
+firewalld_config_helpers: []
+#  - name: ftp
+#    module: nf_conntrack_ftp
+#    short: FTP
+#    description: FTP connection tracking helper
+#    family: ipv4
+#    ports:
+#      - { port: "21", protocol: "tcp" }
+
+# ICMP types configuration
+firewalld_config_icmptypes: []
+#  - name: custom-ping
+#    short: Custom Ping
+#    description: Custom ICMP echo request
+#    destination: [4, 6]  # IPv4 and IPv6
+
+# IPSets configuration
+firewalld_config_ipsets: []
+#  - name: trusted-hosts
+#    type: hash:ip
+#    short: Trusted Hosts
+#    description: List of trusted IP addresses
+#    options:
+#      maxelem: 65536
+#      hashsize: 1024
+#    entries:
+#      - 192.168.10.10
+#      - 192.168.10.11
+
+# Policies configuration (firewalld 0.9.0+)
+firewalld_config_policies: []
+#  - name: allow-host-to-lan
+#    short: Allow Host to LAN
+#    description: Allow traffic from host to LAN
+#    target: ACCEPT
+#    priority: -1
+#    ingress_zones:
+#      - HOST
+#    egress_zones:
+#      - public
+#      - internal
+#    services:
+#      - ssh
+#      - http
+#    ports: []
+#    masquerade: false
+#    forward_ports: []
+#    rich_rules: []
+
+# Lockdown whitelist configuration
+firewalld_config_lockdown_whitelist: {}
+#  commands:
+#    - /usr/bin/python3 -Es /usr/bin/firewall-config
+#  selinux:
+#    - system_u:system_r:NetworkManager_t:s0
+#  users:
+#    - { id: "0", name: "root" }

@@ -1,0 +1,47 @@
+---
+
+- name: IPSets Tasks
+  when:
+    - firewalld_config_ipsets_manage
+    - firewalld_config_ipsets | length > 0
+  tags:
+    - firewalld_ipsets
+    - firewalld_config
+    - firewalld
+  become: true
+  block:
+    - name: Ensure firewalld ipsets directory exists
+      ansible.builtin.file:
+        path: /etc/firewalld/ipsets
+        state: directory
+        owner: root
+        group: root
+        mode: '0750'
+
+    - name: Deploy IPSet XMLs
+      ansible.builtin.template:
+        src: ipset.xml.j2
+        dest: "/etc/firewalld/ipsets/{{ item.name }}.xml"
+        owner: root
+        group: root
+        mode: '0644'
+      loop: "{{ firewalld_config_ipsets }}"
+      notify: Reload firewalld
+
+    - name: Collect existing IPSet XMLs
+      when: firewalld_config_ipsets_manage
+      ansible.builtin.find:
+        paths: /etc/firewalld/ipsets
+        patterns: "*.xml"
+        file_type: file
+      register: firewalld_existing_ipset_files
+
+    - name: Remove unmanaged IPSet XMLs
+      when:
+        - firewalld_existing_ipset_files.files is defined
+        - (item.path | basename | regex_replace('\.xml$', '')) not in (firewalld_config_ipsets | map(attribute='name') | list)
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: absent
+      loop: "{{ firewalld_existing_ipset_files.files }}"
+      notify: Reload firewalld
